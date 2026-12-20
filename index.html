@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Player</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0}</style>
+</head>
+<body>
+<script>
+(function () {
+    var m = /[?&]u=([^&]+)/.exec(location.search);
+    var u = m ? decodeURIComponent(m[1]) : '';
+    // Only this one player may be framed here.
+    if (!/^https:\/\/embed\d*\.streamc\.xyz\/embed\.php\?hash=[0-9a-f]+$/i.test(u)) return;
+    var f = document.createElement('iframe');
+    f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media');
+    f.src = u;
+    document.body.appendChild(f);
+})();
+</script>
+</body>
+</html>
