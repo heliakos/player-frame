@@ -17,16 +17,16 @@
     f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media');
     f.src = u;
     document.body.appendChild(f);
-    // When this page is the whole screen of a TV app: the remote's BACK key
-    // (10009) leaves, and OK hands the keys to the player for a few seconds so
-    // it can be started, then takes them back so BACK keeps working.
-    var back = function () { if (history.length > 1) history.back(); };
-    var hold = null;
+    if (window.top !== window) {
+        // Framed by an app: whenever the app hands this page the keyboard
+        // focus, pass it on to the player, which is what the keys are for.
+        window.addEventListener('focus', function () { try { f.focus(); } catch (_) {} });
+        return;
+    }
+    // Alone in a window: BACK on a TV remote (10009) or Esc leaves.
     window.addEventListener('keydown', function (e) {
-        if (e.keyCode === 10009 || e.keyCode === 27) { e.preventDefault(); back(); return; }
-        if (e.keyCode === 13) { try { f.focus(); } catch (_) {} clearTimeout(hold); hold = setTimeout(function () { hold = null; window.focus(); }, 5000); }
+        if ((e.keyCode === 10009 || e.keyCode === 27) && history.length > 1) { e.preventDefault(); history.back(); }
     });
-    window.addEventListener('blur', function () { if (!hold) setTimeout(function () { window.focus(); }, 0); });
 })();
 </script>
 </body>
