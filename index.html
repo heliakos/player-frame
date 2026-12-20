@@ -17,6 +17,16 @@
     f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media');
     f.src = u;
     document.body.appendChild(f);
+    // When this page is the whole screen of a TV app: the remote's BACK key
+    // (10009) leaves, and OK hands the keys to the player for a few seconds so
+    // it can be started, then takes them back so BACK keeps working.
+    var back = function () { if (history.length > 1) history.back(); };
+    var hold = null;
+    window.addEventListener('keydown', function (e) {
+        if (e.keyCode === 10009 || e.keyCode === 27) { e.preventDefault(); back(); return; }
+        if (e.keyCode === 13) { try { f.focus(); } catch (_) {} clearTimeout(hold); hold = setTimeout(function () { hold = null; window.focus(); }, 5000); }
+    });
+    window.addEventListener('blur', function () { if (!hold) setTimeout(function () { window.focus(); }, 0); });
 })();
 </script>
 </body>
